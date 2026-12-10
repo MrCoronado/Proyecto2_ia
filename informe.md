@@ -122,8 +122,9 @@ Valor del estado inicial calculado con el motor: **27/1024 ≈ +0.026** (ligera 
 Requiere Python 3.8 o más reciente, sin librerías externas.
 
 ```bash
-python consola.py               # partida contra el nigromante con semilla 0
-python consola.py --semilla 7   # otra semilla; la misma semilla repite los mismos dados
+python consola.py                              # la cripta, contra el nigromante, semilla 0
+python consola.py --juego puente               # el puente, contra el capitán goblin, semilla 0
+python consola.py --juego cripta --semilla 7   # otra semilla; la misma repite los mismos dados
 python test_cripta.py           # pruebas de las reglas de la cripta
 ```
 
@@ -168,6 +169,7 @@ Valor del estado inicial calculado con el motor: **−19/576 ≈ −0.033** (lig
 
 ```bash
 python test_puente.py           # pruebas de las reglas del puente
+python consola.py --juego puente --semilla 7   # jugar el puente contra el goblin
 python experimento_3.py         # experimento 3 en las dos opciones (semilla 2026)
 python experimento_3.py 1000 7  # misma prueba con otra semilla
 ```
