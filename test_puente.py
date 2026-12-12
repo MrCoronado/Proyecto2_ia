@@ -1,4 +1,9 @@
-"""Comprobaciones de las reglas del puente. Ejecutar: python test_puente.py"""
+"""Comprobaciones de las reglas del puente. Ejecutar: python test_puente.py
+
+Cada assert revisa un caso: estado inicial, acciones legales, dados de Correr y Disparar,
+bloqueos del movimiento, daño y finales, y que las probabilidades sumen 1.
+pruebas, assert, reglas, acciones legales.
+"""
 
 from fractions import Fraction as F
 

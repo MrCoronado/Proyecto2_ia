@@ -46,15 +46,33 @@ DADO = {
 
 
 class Cripta:
+    """Reglas de la cripta: estados, acciones, dados, final y utilidad.
+
+    Implementa la interfaz de juego.py, así que minimax y la simulación la usan sin cambios.
+    cripta, paladín, nigromante, interfaz.
+    """
 
     def estado_inicial(self):
+        """Crea el estado de partida: turno 0, 12 y 11 PV, sin escudos, poción y Drenar disponibles.
+
+        estado inicial, PV, usos de un solo uso.
+        """
         return Estado(0, PV_PALADIN, PV_NIGROMANTE, False, False, True, True)
 
     def jugador(self, s):
+        """Dice quién juega: turno par (0, 2, 4...) le toca a la persona, impar al PNJ.
+
+        turno par, turno impar, PERSONA, PNJ.
+        """
         return "PERSONA" if s.turno % 2 == 0 else "PNJ"
 
     def acciones(self, s):
-        """Solo acciones legales, en el orden de la tabla."""
+        """Lista las acciones legales del jugador de turno, en el orden de la tabla.
+
+        Espada y Golpe sagrado siempre están; Escudo solo si no está activo; Poción solo si no
+        se ha usado. Para el nigromante: Rayo y Maldición, Escudo si no está activo y Drenar
+        vida si no se ha usado. acciones legales, un solo uso, desempate.
+        """
         if self.jugador(s) == "PERSONA":
             legales = ["Espada", "Golpe sagrado"]
             if not s.escudo_paladin:
@@ -70,11 +88,19 @@ class Cripta:
         return legales
 
     def dado(self, s, accion):
-        """Número de caras del dado que lanza la acción, o None."""
+        """Dice qué dado lanza una acción (número de caras) o None si no lanza ninguno.
+
+        La consola lo usa para tirar el dado de verdad. dado, caras, None.
+        """
         return DADO[accion]
 
     def aplicar(self, s, accion, tirada=None):
-        """Estado que queda tras hacer `accion` con el resultado `tirada`."""
+        """Devuelve el estado nuevo tras hacer la acción con la tirada ya conocida.
+
+        Calcula daño, curación y escudo, y pone los PV del rival en 0 como mínimo y la curación
+        en 12 o 11 como máximo. Usa yo/rival para no repetir código entre los dos jugadores.
+        estado nuevo, escudo, tope de PV, tirada.
+        """
         persona = self.jugador(s) == "PERSONA"
         # "yo" es quien actúa y "rival" el otro; al final se vuelve a armar el estado.
         yo_pv, rival_pv = (s.pv_paladin, s.pv_nigromante) if persona else (s.pv_nigromante, s.pv_paladin)
@@ -83,7 +109,7 @@ class Cripta:
         pocion, drenar = s.pocion, s.drenar
 
         def golpear(danio):
-            # El escudo del rival reduce 3 el siguiente daño (mínimo 0) y se gasta.
+            """Aplica un golpe al rival: primero gasta su escudo (-3 de daño), luego resta PV sin bajar de 0."""
             nonlocal rival_pv, rival_esc
             if rival_esc:
                 danio = max(0, danio - REDUCCION_ESCUDO)
@@ -114,11 +140,10 @@ class Cripta:
         return Estado(s.turno + 1, rival_pv, yo_pv, rival_esc, yo_esc, pocion, drenar)
 
     def resultados(self, s, accion):
-        """Lista de (probabilidad exacta, estado nuevo).
+        """Devuelve las consecuencias de una acción con probabilidades exactas.
 
-        Se recorren todas las caras del dado y las que dejan el mismo estado
-        se juntan sumando sus probabilidades (p. ej. Maldición queda en solo
-        dos ramas de 1/2: acierta con 4, 5 o 6, falla con 1, 2 o 3).
+        Recorre todas las caras del dado y junta las que dejan el mismo estado; Maldición queda
+        en dos ramas de 1/2 (acierta con 4, 5 o 6). nodo de azar, ramas agrupadas, Fraction.
         """
         caras = self.dado(s, accion)
         if caras is None:
@@ -130,10 +155,18 @@ class Cripta:
         return [(p, nuevo) for nuevo, p in ramas.items()]
 
     def es_final(self, s):
+        """Dice si la partida terminó: alguien llegó a 0 PV o se jugaron los 6 turnos.
+
+        final, 0 PV, turnos.
+        """
         return s.pv_paladin == 0 or s.pv_nigromante == 0 or s.turno == TURNOS
 
     def utilidad(self, s):
-        """Desde el punto de vista del PNJ: +1 gana, -1 pierde, 0 empate."""
+        """Dice quién ganó, desde el PNJ: +1 gana, -1 pierde, 0 empate.
+
+        Gana quien deja al rival en 0 PV. Si nadie llega a 0, gana quien tiene más PV y, si
+        están igual, empate. utilidad, empate, PV.
+        """
         if s.pv_paladin == 0:
             return 1
         if s.pv_nigromante == 0:
@@ -145,8 +178,13 @@ class Cripta:
         return 0
 
     def mostrar(self, s):
-        """Texto corto del estado para la consola."""
+        """Arma el texto de una línea con turno y PV para la consola.
+
+        Entre corchetes muestra lo que sigue disponible: escudo activo, poción o Drenar vida
+        sin usar. consola, texto, estado.
+        """
         def extra(escudo, especial, nombre):
+            """Arma la lista de marcas de un jugador, por ejemplo [escudo, poción]."""
             marcas = ["escudo"] if escudo else []
             if especial:
                 marcas.append(nombre)

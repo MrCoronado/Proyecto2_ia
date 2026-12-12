@@ -1,4 +1,9 @@
-"""Comprobaciones de las reglas de la cripta. Ejecutar: python test_cripta.py"""
+"""Comprobaciones de las reglas de la cripta. Ejecutar: python test_cripta.py
+
+Cada assert revisa un caso: el ejemplo 3.1 del enunciado con minimax, el escudo, los topes de PV,
+las acciones de un solo uso, el final por 0 PV y que las probabilidades sumen 1.
+pruebas, assert, reglas, ejemplo del enunciado.
+"""
 
 from fractions import Fraction as F
 

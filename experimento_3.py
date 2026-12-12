@@ -32,7 +32,9 @@ TIPOS_PERSONA = ["Al azar", "Voraz"]
 
 
 def crear_politica(tipo, puntaje, rng_agentes, minimax):
-    """Devuelve la política (función juego, estado -> acción) de cada tipo."""
+    """Devuelve el jugador de un tipo: Minimax usa la memoria compartida, Voraz usa el puntaje
+    del juego y Al azar usa su generador propio. tipo de jugador, política, fábrica.
+    """
     if tipo == "Minimax":
         return minimax
     if tipo == "Voraz":
@@ -41,16 +43,16 @@ def crear_politica(tipo, puntaje, rng_agentes, minimax):
 
 
 def valor_esperado(juego, tipo_pnj, tipo_persona, minimax, voraz):
-    """Promedio exacto de los resultados si se jugaran infinitas partidas.
+    """Calcula el promedio exacto que darían infinitas partidas, sin simular.
 
-    Es el mismo recorrido del árbol que minimax, pero en vez de tomar el
-    máximo o el mínimo se sigue lo que de verdad escoge cada jugador:
-    minimax y voraz escogen una sola acción; al azar escoge cada acción
-    legal con probabilidad 1/n. Los dados se promedian igual que en minimax.
+    Recorre el árbol como minimax, pero en vez de elegir el máximo o el mínimo sigue lo que
+    escoge cada jugador: minimax y voraz una sola acción; al azar, cada una con probabilidad 1/n.
+    valor esperado, promedio exacto, memoria.
     """
     memoria = {}
 
     def valor(s):
+        """Valor exacto de un estado, guardado en memoria para no repetir cálculos."""
         if s in memoria:
             return memoria[s]
         if juego.es_final(s):
@@ -74,6 +76,11 @@ def valor_esperado(juego, tipo_pnj, tipo_persona, minimax, voraz):
 
 
 def experimento_3(juego, nombre, puntaje, partidas=1000, valor_semilla=2026):
+    """Juega las 6 combinaciones de PNJ contra persona, con las partidas indicadas en cada una.
+
+    Imprime victorias, empates, derrotas, promedio simulado y el promedio exacto. Devuelve la
+    tabla como lista de tuplas. combinaciones, promedio simulado, promedio esperado, semilla.
+    """
     print("=" * 82)
     print(f"EXPERIMENTO 3 - {nombre}: {partidas} partidas por combinación "
           f"(semilla {valor_semilla})")
@@ -110,6 +117,7 @@ def experimento_3(juego, nombre, puntaje, partidas=1000, valor_semilla=2026):
 
 
 if __name__ == "__main__":
+    # punto de entrada: lee partidas y semilla, y corre el experimento en la cripta y en el puente
     partidas = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
     valor_semilla = int(sys.argv[2]) if len(sys.argv) > 2 else 2026
     experimento_3(Cripta(), "La cripta del nigromante", puntaje_cripta, partidas, valor_semilla)

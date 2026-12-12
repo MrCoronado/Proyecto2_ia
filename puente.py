@@ -52,26 +52,50 @@ DADO = {
 
 
 def distancia(a, b):
-    """Diferencia de filas más diferencia de columnas."""
+    """Distancia entre dos casillas: diferencia de filas más diferencia de columnas.
+
+    Decide si se puede atacar de cerca (distancia 1) o disparar (distancia 2 o 3).
+    distancia, casillas, cerca, disparo.
+    """
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
 def en_puente(fila, columna):
-    """True si la casilla existe."""
+    """Dice si una casilla (fila, columna) existe en el tablero de 3 filas y 5 columnas.
+
+    tablero, límites, fuera del puente.
+    """
     return 1 <= fila <= FILAS and 1 <= columna <= COLUMNAS
 
 
 class Puente:
+    """Reglas de la emboscada: la exploradora quiere cruzar y el goblin impedirlo.
+
+    Implementa la interfaz de juego.py. puente, exploradora, goblin, interfaz.
+    """
 
     def estado_inicial(self):
+        """Crea el estado de partida: exploradora en (2, 1), goblin en (2, 4), 7 y 4 PV, turno 0.
+
+        estado inicial, posiciones, PV.
+        """
         return Estado(0, (2, 1), (2, 4), PV_EXPLORADORA, PV_GOBLIN)
 
     def jugador(self, s):
+        """Dice quién juega: turno par le toca a la exploradora (PERSONA), impar al goblin (PNJ).
+
+        turno, PERSONA, PNJ.
+        """
         return PERSONA if s.turno % 2 == 0 else PNJ
 
     def acciones(self, s):
-        """Solo acciones legales, en el orden de la tabla:
-        Moverse (4 direcciones), Correr, Atacar de cerca, Disparar, Esperar."""
+        """Lista las jugadas legales del jugador de turno, en el orden de la tabla.
+
+        Moverse en cada dirección si la casilla es del puente y está libre (el goblin no entra
+        a la columna 5). Correr solo para la exploradora con 2 casillas libres a la derecha.
+        Atacar de cerca si la distancia es 1, Disparar si es 2 o 3; Esperar siempre.
+        acciones legales, casilla libre, distancia, desempate.
+        """
         persona = self.jugador(s) == PERSONA
         yo, rival = (s.exploradora, s.goblin) if persona else (s.goblin, s.exploradora)
         legales = []
@@ -99,11 +123,20 @@ class Puente:
         return legales
 
     def dado(self, s, accion):
-        """Número de caras del dado que lanza la acción, o None."""
+        """Dice qué dado lanza una acción (número de caras) o None si no lanza.
+
+        Moverse y Esperar no tienen dado, así que DADO.get devuelve None.
+        dado, caras, None.
+        """
         return DADO.get(accion)
 
     def aplicar(self, s, accion, tirada=None):
-        """Estado que queda tras hacer `accion` con el resultado `tirada`."""
+        """Devuelve el estado nuevo tras la acción con la tirada ya conocida.
+
+        Mueve la casilla o aplica el daño (los PV no bajan de 0); Esperar no cambia nada.
+        Al final guarda la exploradora y el goblin en el orden de Estado.
+        estado nuevo, movimiento, daño.
+        """
         persona = self.jugador(s) == PERSONA
         # "yo" es quien actúa y "rival" el otro; al final se vuelve a armar el estado.
         yo, rival = (s.exploradora, s.goblin) if persona else (s.goblin, s.exploradora)
@@ -130,11 +163,10 @@ class Puente:
         return Estado(s.turno + 1, rival, yo, rival_pv, s.pv_goblin)
 
     def resultados(self, s, accion):
-        """Lista de (probabilidad exacta, estado nuevo).
+        """Devuelve las consecuencias de una acción con probabilidades exactas, usando agrupar().
 
-        Se recorren todas las caras del dado y las que dejan el mismo estado
-        se juntan sumando sus probabilidades (p. ej. Correr queda en dos ramas:
-        avanza 2 con 4/6 y avanza 1 con 2/6).
+        Correr queda en dos ramas: avanza 2 con probabilidad 4/6 y avanza 1 con 2/6.
+        nodo de azar, ramas agrupadas, Fraction.
         """
         caras = self.dado(s, accion)
         if caras is None:
@@ -143,12 +175,18 @@ class Puente:
                         for tirada in range(1, caras + 1)])
 
     def es_final(self, s):
+        """Dice si la partida terminó: la exploradora llegó a la salida o murió, el goblin cayó
+        o se jugaron los 6 turnos. final, salida, turnos.
+        """
         return (s.exploradora[1] == SALIDA or s.pv_exploradora == 0
                 or s.pv_goblin == 0 or s.turno == TURNOS)
 
     def utilidad(self, s):
-        """Desde el punto de vista del PNJ: +1 gana el goblin, -1 gana la exploradora.
-        No hay empates."""
+        """Dice quién ganó, desde el PNJ: +1 gana el goblin, -1 gana la exploradora.
+
+        No hay empates: si se acaban los turnos sin cruzar, gana el goblin.
+        utilidad, sin empates.
+        """
         if s.exploradora[1] == SALIDA:
             return -1       # la exploradora cruzó el puente
         if s.pv_goblin == 0:
@@ -156,7 +194,10 @@ class Puente:
         return 1            # la exploradora cayó o pasaron los 6 turnos sin cruzar
 
     def mostrar(self, s):
-        """Texto del estado para la consola, con el puente dibujado."""
+        """Dibuja el puente en texto: E para la exploradora, G para el goblin, con turno y PV arriba.
+
+        consola, dibujo, tablero.
+        """
         lineas = [f"Turno {s.turno + 1}/{TURNOS} | Exploradora (E) {s.pv_exploradora} PV | "
                   f"Capitán goblin (G) {s.pv_goblin} PV",
                   "         1  2  3  4  5 (salida)"]

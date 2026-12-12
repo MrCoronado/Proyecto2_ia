@@ -27,7 +27,10 @@ JUEGOS = {
 
 
 def pedir_accion(acciones):
-    """Muestra las acciones legales numeradas y lee una opción válida."""
+    """Muestra las acciones legales numeradas y repite la pregunta hasta que el número sea válido.
+
+    Devuelve el nombre de la acción elegida. input, validación, opciones numeradas.
+    """
     for i, a in enumerate(acciones, 1):
         print(f"  {i}. {a}")
     while True:
@@ -38,6 +41,13 @@ def pedir_accion(acciones):
 
 
 def jugar(nombre_juego, semilla):
+    """Corre una partida completa en la consola.
+
+    En cada turno muestra el estado; la persona escoge su acción y el PNJ la calcula con minimax.
+    Tira el dado con su propio generador y aplica la tirada. Al final anuncia al ganador.
+    Esta jugar() no es la de simulacion.py, que solo juega sin mostrar nada.
+    partida, turno, dado, semilla.
+    """
     clase, titulo, persona, pnj = JUEGOS[nombre_juego]
     juego = clase()
     dados = random.Random(semilla)  # generador propio: la semilla fija todas las tiradas
@@ -73,6 +83,7 @@ def jugar(nombre_juego, semilla):
 
 
 if __name__ == "__main__":
+    # lee --juego (cripta o puente) y --semilla (dados fijos) desde la línea de comandos
     parser = argparse.ArgumentParser(description="Partida de una persona contra el PNJ.")
     parser.add_argument("--juego", choices=JUEGOS, default="cripta", help="cripta o puente")
     parser.add_argument("--semilla", type=int, default=0, help="semilla de los dados")
